@@ -84,12 +84,12 @@ class EventController extends Controller
 
     public function destroy(Request $request, Event $event)
     {
-        $event->delete();
+        $event->forceDelete();
 
         if ($request->wantsJson()) {
-            return response()->json(['message' => 'Event berhasil diarsipkan.']);
+            return response()->json(['message' => 'Event berhasil dihapus permanen.']);
         }
 
-        return redirect()->route('events.index')->with('success', 'Event berhasil dihapus/diarsipkan.');
+        return redirect()->route('events.index')->with('success', 'Event berhasil dihapus permanen.');
     }
 }

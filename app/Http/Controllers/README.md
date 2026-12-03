@@ -41,7 +41,7 @@ Route::apiResource('ticket-benefits', TicketBenefitController::class);
 
 ## Catatan
 - Controller mengembalikan JSON dan menggunakan validasi Laravel.
-- `Event` menggunakan SoftDeletes; endpoint DELETE mengarsipkan event melalui `deleted_at`.
+- `Event` menggunakan trait `SoftDeletes` di model, namun endpoint DELETE pada controller menjalankan `forceDelete()` (hard delete / hapus permanen dari database).
 - Autentikasi, authorization/policy, rate limiting, dan aturan akses per role belum ditambahkan karena belum ada spesifikasi otorisasi dalam model/dump yang diberikan.
 - Pastikan route dilindungi middleware yang sesuai sebelum dipakai di produksi.
 - Belum diuji terhadap aplikasi Laravel yang berjalan.
