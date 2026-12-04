@@ -11,8 +11,6 @@ Controller CRUD berbasis JSON untuk model hasil konsolidasi Evencraft.
 - EventSpeakerController
 - TicketTierController
 - TicketBenefitController
-- TicketCategoryController (compatibility alias)
-- PesertaController (compatibility alias)
 
 ## Instalasi
 Salin folder `app/Http/Controllers` ke project Laravel. Pastikan model dan migration dari paket unified sebelumnya sudah dipasang.

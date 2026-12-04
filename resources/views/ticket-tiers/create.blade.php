@@ -1,11 +1,11 @@
 @extends('layouts.app')
 
-@section('title', 'Tambah Ticket Tier')
+@section('title', 'Tambah Ticket Tier / Category')
 
 @section('content')
-    <h2>Tambah Kategori Tiket Baru</h2>
+    <h2>Tambah Ticket Tier / Kategori Tiket Baru</h2>
 
-    <p><a href="{{ route('ticket-tiers.index') }}">&larr; Kembali ke Daftar Ticket Tiers</a></p>
+    <p><a href="{{ route('ticket-tiers.index') }}">&larr; Kembali ke Daftar Ticket Tiers / Categories</a></p>
 
     <form action="{{ route('ticket-tiers.store') }}" method="POST">
         @csrf

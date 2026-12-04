@@ -555,7 +555,7 @@
               <path d="M13 17v2"></path>
               <path d="M13 11v2"></path>
             </svg>
-            <span>Ticket Tiers</span>
+            <span>Ticket Tiers / Categories</span>
           </div>
         </a>
 
@@ -568,16 +568,6 @@
           </div>
         </a>
 
-        <a href="{{ route('ticket-categories.index') }}" class="nav-item {{ request()->routeIs('ticket-categories.*') ? 'active' : '' }}">
-          <div class="nav-item-content">
-            <svg viewBox="0 0 24 24">
-              <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
-              <line x1="7" y1="7" x2="7.01" y2="7"></line>
-            </svg>
-            <span>Ticket Categories (Alias)</span>
-          </div>
-        </a>
-
         <!-- Section: Peserta & Registrasi -->
         <div class="nav-section-title">Peserta & Registrasi</div>
 
@@ -587,17 +577,7 @@
               <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
               <circle cx="12" cy="7" r="4"></circle>
             </svg>
-            <span>Attendees</span>
-          </div>
-        </a>
-
-        <a href="{{ route('peserta.index') }}" class="nav-item {{ request()->routeIs('peserta.*') ? 'active' : '' }}">
-          <div class="nav-item-content">
-            <svg viewBox="0 0 24 24">
-              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
-              <circle cx="9" cy="7" r="4"></circle>
-            </svg>
-            <span>Peserta (Alias)</span>
+            <span>Attendees / Peserta</span>
           </div>
         </a>
 

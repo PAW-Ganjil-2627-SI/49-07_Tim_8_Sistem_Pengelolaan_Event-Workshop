@@ -7,6 +7,7 @@ use App\Models\EventSpeaker;
 use App\Models\EventSyllabus;
 use App\Models\Speaker;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class EventSpeakerController extends Controller
 {
@@ -44,9 +45,26 @@ class EventSpeakerController extends Controller
         $data = $request->validate([
             'event_id' => ['required', 'integer', 'exists:events,id'],
             'speaker_id' => ['required', 'integer', 'exists:speakers,id'],
-            'syllabus_id' => ['nullable', 'integer', 'exists:event_syllabuses,id'],
+            'syllabus_id' => [
+                'nullable', 'integer',
+                Rule::exists('event_syllabuses', 'id')->where(fn ($query) => $query->where('event_id', $request->input('event_id'))),
+            ],
             'role_topic' => ['nullable', 'string', 'max:150'],
+        ], [
+            'syllabus_id.exists' => 'Silabus yang dipilih tidak sesuai dengan event yang dipilih.',
         ]);
+
+        $duplicate = EventSpeaker::where('event_id', $data['event_id'])
+            ->where('speaker_id', $data['speaker_id'])
+            ->where('syllabus_id', $data['syllabus_id'] ?? null)
+            ->exists();
+
+        if ($duplicate) {
+            if ($request->wantsJson()) {
+                return response()->json(['message' => 'Speaker sudah terdaftar pada event dan silabus tersebut.'], 422);
+            }
+            return back()->withErrors(['speaker_id' => 'Speaker sudah terdaftar pada event dan silabus tersebut.'])->withInput();
+        }
 
         $speakerRel = EventSpeaker::create($data);
 
@@ -83,12 +101,47 @@ class EventSpeakerController extends Controller
 
     public function update(Request $request, EventSpeaker $eventSpeaker)
     {
+        $effectiveEventId = $request->input('event_id', $eventSpeaker->event_id);
+
         $data = $request->validate([
             'event_id' => ['sometimes', 'required', 'integer', 'exists:events,id'],
             'speaker_id' => ['sometimes', 'required', 'integer', 'exists:speakers,id'],
-            'syllabus_id' => ['sometimes', 'nullable', 'integer', 'exists:event_syllabuses,id'],
+            'syllabus_id' => [
+                'sometimes', 'nullable', 'integer',
+                Rule::exists('event_syllabuses', 'id')->where(fn ($query) => $query->where('event_id', $effectiveEventId)),
+            ],
             'role_topic' => ['sometimes', 'nullable', 'string', 'max:150'],
+        ], [
+            'syllabus_id.exists' => 'Silabus yang dipilih tidak sesuai dengan event yang dipilih.',
         ]);
+
+        $effectiveSpeakerId = $data['speaker_id'] ?? $eventSpeaker->speaker_id;
+        $effectiveSyllabusId = array_key_exists('syllabus_id', $data) ? $data['syllabus_id'] : $eventSpeaker->syllabus_id;
+
+        if ($effectiveSyllabusId !== null) {
+            $syllabusMatchesEvent = EventSyllabus::where('id', $effectiveSyllabusId)
+                ->where('event_id', $effectiveEventId)
+                ->exists();
+            if (!$syllabusMatchesEvent) {
+                if ($request->wantsJson()) {
+                    return response()->json(['message' => 'Silabus tidak sesuai dengan event yang dipilih.'], 422);
+                }
+                return back()->withErrors(['syllabus_id' => 'Silabus tidak sesuai dengan event yang dipilih.'])->withInput();
+            }
+        }
+
+        $duplicate = EventSpeaker::where('event_id', $effectiveEventId)
+            ->where('speaker_id', $effectiveSpeakerId)
+            ->where('syllabus_id', $effectiveSyllabusId)
+            ->where('id', '!=', $eventSpeaker->id)
+            ->exists();
+
+        if ($duplicate) {
+            if ($request->wantsJson()) {
+                return response()->json(['message' => 'Speaker sudah terdaftar pada event dan silabus tersebut.'], 422);
+            }
+            return back()->withErrors(['speaker_id' => 'Speaker sudah terdaftar pada event dan silabus tersebut.'])->withInput();
+        }
 
         $eventSpeaker->update($data);
 

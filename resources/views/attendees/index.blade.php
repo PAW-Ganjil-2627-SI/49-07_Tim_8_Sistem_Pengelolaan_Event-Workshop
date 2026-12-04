@@ -1,9 +1,9 @@
 @extends('layouts.app')
 
-@section('title', 'Daftar Peserta (Attendees)')
+@section('title', 'Daftar Attendees / Peserta')
 
 @section('content')
-    <h2>Daftar Peserta (Attendees)</h2>
+    <h2>Daftar Attendees / Peserta</h2>
 
     <p>
         <a href="{{ route('attendees.create') }}">Tambah Peserta Baru</a>

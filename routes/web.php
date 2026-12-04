@@ -12,8 +12,6 @@ use App\Http\Controllers\EventRegistrationController;
 use App\Http\Controllers\EventSpeakerController;
 use App\Http\Controllers\TicketTierController;
 use App\Http\Controllers\TicketBenefitController;
-use App\Http\Controllers\TicketCategoryController;
-use App\Http\Controllers\PesertaController;
 
 /*
 |--------------------------------------------------------------------------
@@ -59,6 +57,10 @@ Route::middleware('auth')->group(function () {
     // Logout
     Route::post('/logout', [AuthController::class, 'logout'])
         ->name('logout');
+
+    // Redirect URL lama alias ke halaman tunggal yang sudah disatukan
+    Route::redirect('/ticket-categories', '/ticket-tiers');
+    Route::redirect('/peserta', '/attendees');
 
 
     /*
@@ -126,20 +128,6 @@ Route::middleware('auth')->group(function () {
                 'ticket-benefits' => 'ticketBenefit'
             ]);
 
-        // Ticket Categories (Compatibility)
-        Route::resource('ticket-categories', TicketCategoryController::class)
-            ->except(['show', 'destroy'])
-            ->parameters([
-                'ticket-categories' => 'ticketCategory'
-            ]);
-
-        // Peserta (Compatibility)
-        Route::resource('peserta', PesertaController::class)
-            ->except(['show', 'destroy'])
-            ->parameters([
-                'peserta' => 'peserta'
-            ]);
-
     });
 
 
@@ -185,14 +173,6 @@ Route::middleware('auth')->group(function () {
         // Ticket Benefits
         Route::delete('/ticket-benefits/{ticketBenefit}', [TicketBenefitController::class, 'destroy'])
             ->name('ticket-benefits.destroy');
-
-        // Ticket Categories
-        Route::delete('/ticket-categories/{ticketCategory}', [TicketCategoryController::class, 'destroy'])
-            ->name('ticket-categories.destroy');
-
-        // Peserta
-        Route::delete('/peserta/{peserta}', [PesertaController::class, 'destroy'])
-            ->name('peserta.destroy');
 
     }); 
 

@@ -38,12 +38,14 @@
             <label for="ticket_tier_id">Kategori Tiket (Ticket Tier):</label><br>
             @if(isset($ticketTiers) && count($ticketTiers) > 0)
                 <select id="ticket_tier_id" name="ticket_tier_id" required>
+                    <option value="">-- Pilih Kategori Tiket --</option>
                     @foreach($ticketTiers as $tier)
-                        <option value="{{ $tier->id }}" {{ old('ticket_tier_id', $item->ticket_tier_id) == $tier->id ? 'selected' : '' }}>
-                            {{ $tier->tier_name }} - Rp {{ number_format($tier->price, 0, ',', '.') }} (Event ID: {{ $tier->event_id }})
+                        <option value="{{ $tier->id }}" data-event-id="{{ $tier->event_id }}" {{ old('ticket_tier_id', $item->ticket_tier_id) == $tier->id ? 'selected' : '' }}>
+                            {{ $tier->tier_name }} - Rp {{ number_format($tier->price, 0, ',', '.') }}
                         </option>
                     @endforeach
                 </select>
+                <small id="ticket_tier_hint" style="display:block; color: #64748b; margin-top: 4px;"></small>
             @else
                 <input type="number" id="ticket_tier_id" name="ticket_tier_id" value="{{ old('ticket_tier_id', $item->ticket_tier_id) }}" required placeholder="ID Ticket Tier">
             @endif
@@ -121,3 +123,55 @@
         </div>
     </form>
 @endsection
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const eventSelect = document.getElementById('event_id');
+    const tierSelect = document.getElementById('ticket_tier_id');
+    const hint = document.getElementById('ticket_tier_hint');
+
+    if (!eventSelect || !tierSelect || tierSelect.tagName !== 'SELECT') return;
+
+    const filterTiers = () => {
+        const selectedEventId = eventSelect.value;
+        let visibleCount = 0;
+        let currentSelectionValid = false;
+
+        Array.from(tierSelect.options).forEach((opt) => {
+            if (!opt.value) {
+                opt.hidden = false;
+                opt.disabled = false;
+                return;
+            }
+            const matches = selectedEventId !== '' && opt.dataset.eventId === selectedEventId;
+            opt.hidden = !matches;
+            opt.disabled = !matches;
+            if (matches) {
+                visibleCount++;
+                if (opt.value === tierSelect.value) {
+                    currentSelectionValid = true;
+                }
+            }
+        });
+
+        if (!currentSelectionValid) {
+            tierSelect.value = '';
+        }
+
+        if (hint) {
+            if (!selectedEventId) {
+                hint.textContent = 'Pilih event terlebih dahulu untuk menampilkan kategori tiket yang sesuai.';
+            } else if (visibleCount === 0) {
+                hint.textContent = 'Event ini belum memiliki kategori tiket.';
+            } else {
+                hint.textContent = visibleCount + ' kategori tiket tersedia untuk event ini.';
+            }
+        }
+    };
+
+    eventSelect.addEventListener('change', filterTiers);
+    filterTiers();
+});
+</script>
+@endpush

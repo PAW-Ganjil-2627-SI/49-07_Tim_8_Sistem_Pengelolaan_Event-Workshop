@@ -1,15 +1,15 @@
 @extends('layouts.app')
 
-@section('title', 'Edit Ticket Tier')
+@section('title', 'Edit Ticket Tier / Category')
 
 @section('content')
     @php
         $item = $ticketTier ?? $tier;
     @endphp
 
-    <h2>Edit Kategori Tiket: {{ $item->tier_name }}</h2>
+    <h2>Edit Ticket Tier / Kategori Tiket: {{ $item->tier_name }}</h2>
 
-    <p><a href="{{ route('ticket-tiers.index') }}">&larr; Kembali ke Daftar Ticket Tiers</a></p>
+    <p><a href="{{ route('ticket-tiers.index') }}">&larr; Kembali ke Daftar Ticket Tiers / Categories</a></p>
 
     <form action="{{ route('ticket-tiers.update', $item->id) }}" method="POST">
         @csrf

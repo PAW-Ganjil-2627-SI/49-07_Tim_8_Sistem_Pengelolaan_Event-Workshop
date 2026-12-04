@@ -52,6 +52,8 @@ class EventRegistrationController extends Controller
             'qr_code_hash' => ['required', 'string', 'max:255'],
             'payment_status' => ['sometimes', Rule::in(['Pending', 'Paid', 'Cancelled'])],
             'attendance_status' => ['sometimes', Rule::in(['Belum Hadir', 'Hadir'])],
+        ], [
+            'ticket_tier_id.exists' => 'Kategori tiket yang dipilih tidak sesuai dengan event yang dipilih.',
         ]);
 
         $registration = EventRegistration::create($data);
@@ -89,15 +91,34 @@ class EventRegistrationController extends Controller
 
     public function update(Request $request, EventRegistration $eventRegistration)
     {
+        $effectiveEventId = $request->input('event_id', $eventRegistration->event_id);
+
         $data = $request->validate([
             'event_id' => ['sometimes', 'required', 'integer', 'exists:events,id'],
-            'ticket_tier_id' => ['sometimes', 'required', 'integer', 'exists:ticket_tiers,id'],
+            'ticket_tier_id' => [
+                'sometimes', 'required', 'integer',
+                Rule::exists('ticket_tiers', 'id')->where(fn ($query) => $query->where('event_id', $effectiveEventId)),
+            ],
             'attendee_id' => ['sometimes', 'required', 'integer', 'exists:attendees,id'],
             'registration_code' => ['sometimes', 'required', 'string', 'max:50', Rule::unique('event_registrations', 'registration_code')->ignore($eventRegistration->id)],
             'qr_code_hash' => ['sometimes', 'required', 'string', 'max:255'],
             'payment_status' => ['sometimes', Rule::in(['Pending', 'Paid', 'Cancelled'])],
             'attendance_status' => ['sometimes', Rule::in(['Belum Hadir', 'Hadir'])],
+        ], [
+            'ticket_tier_id.exists' => 'Kategori tiket yang dipilih tidak sesuai dengan event yang dipilih.',
         ]);
+
+        $effectiveTierId = $data['ticket_tier_id'] ?? $eventRegistration->ticket_tier_id;
+        $tierMatchesEvent = TicketTier::where('id', $effectiveTierId)
+            ->where('event_id', $effectiveEventId)
+            ->exists();
+
+        if (!$tierMatchesEvent) {
+            if ($request->wantsJson()) {
+                return response()->json(['message' => 'Kategori tiket tidak sesuai dengan event yang dipilih.'], 422);
+            }
+            return back()->withErrors(['ticket_tier_id' => 'Kategori tiket tidak sesuai dengan event yang dipilih.'])->withInput();
+        }
 
         $eventRegistration->update($data);
 

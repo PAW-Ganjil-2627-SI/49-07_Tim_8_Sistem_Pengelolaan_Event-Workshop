@@ -408,6 +408,7 @@ class ApiController extends Controller
         if (!$tier) {
             return response()->json(['success' => false, 'message' => "Tiket ID {$id} tidak ditemukan!"], 404);
         }
+
         $tier->delete();
         return response()->json(['success' => true, 'message' => 'Kategori Tiket Berhasil Dihapus!'], 200);
     }
@@ -513,10 +514,15 @@ class ApiController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'event_id'          => ['required', 'integer', 'exists:events,id'],
-            'ticket_tier_id'    => ['required', 'integer', 'exists:ticket_tiers,id'],
+            'ticket_tier_id'    => [
+                'required', 'integer',
+                Rule::exists('ticket_tiers', 'id')->where(fn ($query) => $query->where('event_id', $request->input('event_id'))),
+            ],
             'attendee_id'       => ['required', 'integer', 'exists:attendees,id'],
             'payment_status'    => ['nullable', Rule::in(['Pending', 'Paid', 'Cancelled'])],
             'attendance_status' => ['nullable', Rule::in(['Belum Hadir', 'Hadir'])],
+        ], [
+            'ticket_tier_id.exists' => 'Kategori tiket tidak sesuai dengan event yang dipilih.',
         ]);
 
         if ($validator->fails()) {
@@ -538,16 +544,40 @@ class ApiController extends Controller
             return response()->json(['success' => false, 'message' => "Pendaftaran ID {$id} tidak ditemukan!"], 404);
         }
 
+        $effectiveEventId = $request->input('event_id', $reg->event_id);
+
         $validator = Validator::make($request->all(), [
+            'event_id'          => ['sometimes', 'required', 'integer', 'exists:events,id'],
+            'ticket_tier_id'    => [
+                'sometimes', 'required', 'integer',
+                Rule::exists('ticket_tiers', 'id')->where(fn ($query) => $query->where('event_id', $effectiveEventId)),
+            ],
+            'attendee_id'       => ['sometimes', 'required', 'integer', 'exists:attendees,id'],
             'payment_status'    => ['sometimes', 'required', Rule::in(['Pending', 'Paid', 'Cancelled'])],
             'attendance_status' => ['sometimes', 'required', Rule::in(['Belum Hadir', 'Hadir'])],
+        ], [
+            'ticket_tier_id.exists' => 'Kategori tiket tidak sesuai dengan event yang dipilih.',
         ]);
 
         if ($validator->fails()) {
             return response()->json(['success' => false, 'message' => 'Validasi gagal!', 'errors' => $validator->errors()], 422);
         }
 
-        $reg->update($validator->validated());
+        $data = $validator->validated();
+        $effectiveTierId = $data['ticket_tier_id'] ?? $reg->ticket_tier_id;
+        $tierMatchesEvent = TicketTier::where('id', $effectiveTierId)
+            ->where('event_id', $effectiveEventId)
+            ->exists();
+
+        if (!$tierMatchesEvent) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Validasi gagal!',
+                'errors'  => ['ticket_tier_id' => ['Kategori tiket tidak sesuai dengan event yang dipilih.']],
+            ], 422);
+        }
+
+        $reg->update($data);
         return new ApiResource(true, 'Pendaftaran Berhasil Diperbarui!', $reg->fresh()->load(['event', 'attendee', 'ticketTier']));
     }
 

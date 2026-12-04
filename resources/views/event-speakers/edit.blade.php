@@ -59,7 +59,7 @@
                 <select id="syllabus_id" name="syllabus_id">
                     <option value="">-- Tidak Terkait Silabus Spesifik --</option>
                     @foreach($syllabuses as $syl)
-                        <option value="{{ $syl->id }}" {{ old('syllabus_id', $item->syllabus_id) == $syl->id ? 'selected' : '' }}>
+                        <option value="{{ $syl->id }}" data-event-id="{{ $syl->event_id }}" {{ old('syllabus_id', $item->syllabus_id) == $syl->id ? 'selected' : '' }}>
                             Modul {{ $syl->module_number }}: {{ $syl->title }}
                         </option>
                     @endforeach
@@ -88,3 +88,40 @@
         </div>
     </form>
 @endsection
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const eventSelect = document.getElementById('event_id');
+    const syllabusSelect = document.getElementById('syllabus_id');
+
+    if (!eventSelect || !syllabusSelect || syllabusSelect.tagName !== 'SELECT') return;
+
+    const filterSyllabuses = () => {
+        const selectedEventId = eventSelect.value;
+        let currentSelectionValid = syllabusSelect.value === '';
+
+        Array.from(syllabusSelect.options).forEach((opt) => {
+            if (!opt.value) {
+                opt.hidden = false;
+                opt.disabled = false;
+                return;
+            }
+            const matches = selectedEventId !== '' && opt.dataset.eventId === selectedEventId;
+            opt.hidden = !matches;
+            opt.disabled = !matches;
+            if (matches && opt.value === syllabusSelect.value) {
+                currentSelectionValid = true;
+            }
+        });
+
+        if (!currentSelectionValid) {
+            syllabusSelect.value = '';
+        }
+    };
+
+    eventSelect.addEventListener('change', filterSyllabuses);
+    filterSyllabuses();
+});
+</script>
+@endpush

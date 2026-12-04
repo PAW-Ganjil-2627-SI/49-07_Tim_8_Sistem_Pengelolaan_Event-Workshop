@@ -1,11 +1,11 @@
 @extends('layouts.app')
 
-@section('title', 'Edit Peserta')
+@section('title', 'Edit Attendee / Peserta')
 
 @section('content')
-    <h2>Edit Peserta: {{ $attendee->full_name }}</h2>
+    <h2>Edit Attendee / Peserta: {{ $attendee->full_name }}</h2>
 
-    <p><a href="{{ route('attendees.index') }}">&larr; Kembali ke Daftar Peserta</a></p>
+    <p><a href="{{ route('attendees.index') }}">&larr; Kembali ke Daftar Attendees / Peserta</a></p>
 
     <form action="{{ route('attendees.update', $attendee->id) }}" method="POST">
         @csrf

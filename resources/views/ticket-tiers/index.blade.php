@@ -1,12 +1,12 @@
 @extends('layouts.app')
 
-@section('title', 'Daftar Ticket Tiers')
+@section('title', 'Daftar Ticket Tiers / Categories')
 
 @section('content')
-    <h2>Daftar Kategori Tiket (Ticket Tiers)</h2>
+    <h2>Daftar Ticket Tiers / Categories (Kategori Tiket)</h2>
 
     <p>
-        <a href="{{ route('ticket-tiers.create') }}">Tambah Ticket Tier Baru</a>
+        <a href="{{ route('ticket-tiers.create') }}">Tambah Ticket Tier / Category Baru</a>
     </p>
 
     <form method="GET" action="{{ route('ticket-tiers.index') }}">

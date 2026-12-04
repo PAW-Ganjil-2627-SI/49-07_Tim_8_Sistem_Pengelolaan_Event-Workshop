@@ -1,11 +1,11 @@
 @extends('layouts.app')
 
-@section('title', 'Tambah Peserta')
+@section('title', 'Tambah Attendee / Peserta')
 
 @section('content')
-    <h2>Tambah Peserta Baru</h2>
+    <h2>Tambah Attendee / Peserta Baru</h2>
 
-    <p><a href="{{ route('attendees.index') }}">&larr; Kembali ke Daftar Peserta</a></p>
+    <p><a href="{{ route('attendees.index') }}">&larr; Kembali ke Daftar Attendees / Peserta</a></p>
 
     <form action="{{ route('attendees.store') }}" method="POST">
         @csrf

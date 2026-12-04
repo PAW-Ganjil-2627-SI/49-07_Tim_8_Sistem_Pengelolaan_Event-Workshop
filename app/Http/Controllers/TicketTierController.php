@@ -105,7 +105,7 @@ class TicketTierController extends Controller
         $ticketTier->delete();
 
         if ($request->wantsJson()) {
-            return response()->json(['message' => 'Kategori tiket berhasil dihapus.']);
+            return response()->json(['message' => 'Kategori tiket berhasil dihapus beserta relasi terkait (cascade).']);
         }
 
         return redirect()->route('ticket-tiers.index')->with('success', 'Kategori tiket berhasil dihapus.');
