@@ -4,30 +4,6 @@ use App\Http\Controllers\ApiController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-/*
-|--------------------------------------------------------------------------
-| API Routes (Menu)
-|--------------------------------------------------------------------------
-|
-| Sesuai Metofora Tugas:
-| - routes/api.php = Menu
-| - Controller (ApiController.php) = Dapur
-| - Resource (EventResource & ApiResource) = Penyajian JSON
-| - Postman = Pelanggan
-|
-| Pengujian Postman Tahap 1 (Berurutan):
-| 1. GET semua data     -> GET    /api/events
-| 2. GET detail (by ID) -> GET    /api/events/{id}
-| 3. POST               -> POST   /api/events
-| 4. PUT                -> PUT    /api/events/{id}
-| 5. DELETE             -> DELETE /api/events/{id}
-|
-*/
-
-// =========================================================================
-// 1. TUGAS TAHAP 1: ROUTE UTAMA API EVENTS
-// =========================================================================
-
 // GET semua data event
 Route::get('/events', [ApiController::class, 'index'])->name('api.events.index');
 
