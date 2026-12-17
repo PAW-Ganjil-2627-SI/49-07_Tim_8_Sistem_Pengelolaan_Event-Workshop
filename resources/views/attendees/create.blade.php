@@ -3,52 +3,23 @@
 @section('title', 'Tambah Attendee / Peserta')
 
 @section('content')
-    <h2>Tambah Attendee / Peserta Baru</h2>
+  <x-page-header
+    title="Tambah Peserta"
+    subtitle="Isi data diri peserta baru."
+    :back="route('attendees.index')"
+  />
 
-    <p><a href="{{ route('attendees.index') }}">&larr; Kembali ke Daftar Attendees / Peserta</a></p>
+  <form action="{{ route('attendees.store') }}" method="POST" class="form-card form-narrow">
+    @csrf
 
-    <form action="{{ route('attendees.store') }}" method="POST">
-        @csrf
+    <x-form.input name="full_name" label="Nama Lengkap" maxlength="150" required />
+    <x-form.input name="email" type="email" label="Alamat Email" maxlength="150" required />
 
-        <div>
-            <label for="full_name">Nama Lengkap:</label><br>
-            <input type="text" id="full_name" name="full_name" maxlength="150" value="{{ old('full_name') }}" required>
-            @error('full_name')
-                <br><small>{{ $message }}</small>
-            @enderror
-        </div>
-        <br>
+    <div class="form-row">
+      <x-form.input name="phone" label="Nomor Telepon" maxlength="25" />
+      <x-form.input name="institution" label="Institusi / Instansi" maxlength="150" />
+    </div>
 
-        <div>
-            <label for="email">Alamat Email:</label><br>
-            <input type="email" id="email" name="email" maxlength="150" value="{{ old('email') }}" required>
-            @error('email')
-                <br><small>{{ $message }}</small>
-            @enderror
-        </div>
-        <br>
-
-        <div>
-            <label for="phone">Nomor Telepon (Opsional):</label><br>
-            <input type="text" id="phone" name="phone" maxlength="25" value="{{ old('phone') }}">
-            @error('phone')
-                <br><small>{{ $message }}</small>
-            @enderror
-        </div>
-        <br>
-
-        <div>
-            <label for="institution">Institusi / Instansi (Opsional):</label><br>
-            <input type="text" id="institution" name="institution" maxlength="150" value="{{ old('institution') }}">
-            @error('institution')
-                <br><small>{{ $message }}</small>
-            @enderror
-        </div>
-        <br>
-
-        <div>
-            <button type="submit">Simpan Peserta</button>
-            <a href="{{ route('attendees.index') }}">Batal</a>
-        </div>
-    </form>
+    <x-form.actions :cancel="route('attendees.index')" submit="Simpan Peserta" />
+  </form>
 @endsection

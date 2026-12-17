@@ -6,6 +6,7 @@ use App\Models\Event;
 use App\Models\EventSpeaker;
 use App\Models\EventSyllabus;
 use App\Models\Speaker;
+use App\Rules\AccessibleRecord;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -28,7 +29,7 @@ class EventSpeakerController extends Controller
             return response()->json($eventSpeakers);
         }
 
-        return view('event-speakers.index', compact('eventSpeakers'));
+        return view('event-speakers.index', ['eventSpeakers' => $eventSpeakers, 'events' => Event::orderBy('title')->get(['id', 'title'])]);
     }
 
     public function create()
@@ -43,7 +44,7 @@ class EventSpeakerController extends Controller
     public function store(Request $request)
     {
         $data = $request->validate([
-            'event_id' => ['required', 'integer', 'exists:events,id'],
+            'event_id' => ['required', 'integer', new AccessibleRecord(Event::class, 'Event')],
             'speaker_id' => ['required', 'integer', 'exists:speakers,id'],
             'syllabus_id' => [
                 'nullable', 'integer',
@@ -104,7 +105,7 @@ class EventSpeakerController extends Controller
         $effectiveEventId = $request->input('event_id', $eventSpeaker->event_id);
 
         $data = $request->validate([
-            'event_id' => ['sometimes', 'required', 'integer', 'exists:events,id'],
+            'event_id' => ['sometimes', 'required', 'integer', new AccessibleRecord(Event::class, 'Event')],
             'speaker_id' => ['sometimes', 'required', 'integer', 'exists:speakers,id'],
             'syllabus_id' => [
                 'sometimes', 'nullable', 'integer',

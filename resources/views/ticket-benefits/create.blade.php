@@ -3,45 +3,25 @@
 @section('title', 'Tambah Ticket Benefit')
 
 @section('content')
-    <h2>Tambah Benefit Tiket Baru</h2>
+  <x-page-header
+    title="Tambah Benefit Tiket"
+    subtitle="Tambahkan fasilitas untuk satu kategori tiket."
+    :back="route('ticket-benefits.index')"
+  />
 
-    <p><a href="{{ route('ticket-benefits.index') }}">&larr; Kembali ke Daftar Benefit</a></p>
+  <form action="{{ route('ticket-benefits.store') }}" method="POST" class="form-card form-narrow">
+    @csrf
 
-    <form action="{{ route('ticket-benefits.store') }}" method="POST">
-        @csrf
+    <x-form.select name="ticket_tier_id" label="Kategori Tiket" required>
+      <option value="">Pilih kategori tiket</option>
+      @foreach ($ticketTiers as $tier)
+        <option value="{{ $tier->id }}" @selected(old('ticket_tier_id') == $tier->id)>
+          {{ $tier->tier_name }} - {{ $tier->event->title ?? 'Event #' . $tier->event_id }}
+        </option>
+      @endforeach
+    </x-form.select>
+    <x-form.input name="benefit" label="Nama / Deskripsi Benefit" maxlength="255" placeholder="Contoh: Akses video rekaman, sertifikat, merchandise" required />
 
-        <div>
-            <label for="ticket_tier_id">Kategori Tiket (Ticket Tier):</label><br>
-            @if(isset($ticketTiers) && count($ticketTiers) > 0)
-                <select id="ticket_tier_id" name="ticket_tier_id" required>
-                    <option value="">-- Pilih Kategori Tiket --</option>
-                    @foreach($ticketTiers as $tier)
-                        <option value="{{ $tier->id }}" {{ old('ticket_tier_id') == $tier->id ? 'selected' : '' }}>
-                            {{ $tier->tier_name }} (Event: {{ $tier->event->title ?? $tier->event_id }})
-                        </option>
-                    @endforeach
-                </select>
-            @else
-                <input type="number" id="ticket_tier_id" name="ticket_tier_id" value="{{ old('ticket_tier_id') }}" required placeholder="ID Ticket Tier">
-            @endif
-            @error('ticket_tier_id')
-                <br><small>{{ $message }}</small>
-            @enderror
-        </div>
-        <br>
-
-        <div>
-            <label for="benefit">Nama / Deskripsi Benefit:</label><br>
-            <input type="text" id="benefit" name="benefit" maxlength="255" value="{{ old('benefit') }}" placeholder="Contoh: Akses Video Rekaman, Sertifikat, Merchandise" required>
-            @error('benefit')
-                <br><small>{{ $message }}</small>
-            @enderror
-        </div>
-        <br>
-
-        <div>
-            <button type="submit">Simpan Benefit</button>
-            <a href="{{ route('ticket-benefits.index') }}">Batal</a>
-        </div>
-    </form>
+    <x-form.actions :cancel="route('ticket-benefits.index')" submit="Simpan Benefit" />
+  </form>
 @endsection

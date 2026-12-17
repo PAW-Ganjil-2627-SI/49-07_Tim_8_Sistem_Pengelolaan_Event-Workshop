@@ -6,6 +6,7 @@ use App\Models\Attendee;
 use App\Models\Event;
 use App\Models\EventRegistration;
 use App\Models\TicketTier;
+use App\Rules\AccessibleRecord;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -27,7 +28,7 @@ class EventRegistrationController extends Controller
             return response()->json($eventRegistrations);
         }
 
-        return view('event-registrations.index', compact('eventRegistrations'));
+        return view('event-registrations.index', ['eventRegistrations' => $eventRegistrations, 'events' => Event::orderBy('title')->get(['id', 'title'])]);
     }
 
     public function create()
@@ -42,7 +43,7 @@ class EventRegistrationController extends Controller
     public function store(Request $request)
     {
         $data = $request->validate([
-            'event_id' => ['required', 'integer', 'exists:events,id'],
+            'event_id' => ['required', 'integer', new AccessibleRecord(Event::class, 'Event')],
             'ticket_tier_id' => [
                 'required', 'integer',
                 Rule::exists('ticket_tiers', 'id')->where(fn ($query) => $query->where('event_id', $request->input('event_id'))),
@@ -94,7 +95,7 @@ class EventRegistrationController extends Controller
         $effectiveEventId = $request->input('event_id', $eventRegistration->event_id);
 
         $data = $request->validate([
-            'event_id' => ['sometimes', 'required', 'integer', 'exists:events,id'],
+            'event_id' => ['sometimes', 'required', 'integer', new AccessibleRecord(Event::class, 'Event')],
             'ticket_tier_id' => [
                 'sometimes', 'required', 'integer',
                 Rule::exists('ticket_tiers', 'id')->where(fn ($query) => $query->where('event_id', $effectiveEventId)),

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Event;
 use App\Models\TicketTier;
+use App\Rules\AccessibleRecord;
 use Illuminate\Http\Request;
 
 class TicketTierController extends Controller
@@ -22,7 +23,7 @@ class TicketTierController extends Controller
             return response()->json($ticketTiers);
         }
 
-        return view('ticket-tiers.index', compact('ticketTiers'));
+        return view('ticket-tiers.index', ['ticketTiers' => $ticketTiers, 'events' => Event::orderBy('title')->get(['id', 'title'])]);
     }
 
     public function create()
@@ -34,7 +35,7 @@ class TicketTierController extends Controller
     public function store(Request $request)
     {
         $data = $request->validate([
-            'event_id' => ['required', 'integer', 'exists:events,id'],
+            'event_id' => ['required', 'integer', new AccessibleRecord(Event::class, 'Event')],
             'tier_name' => ['required', 'string', 'max:100'],
             'price' => ['required', 'numeric', 'min:0'],
             'quota' => ['required', 'integer', 'min:0'],
@@ -73,7 +74,7 @@ class TicketTierController extends Controller
     public function update(Request $request, TicketTier $ticketTier)
     {
         $data = $request->validate([
-            'event_id' => ['sometimes', 'required', 'integer', 'exists:events,id'],
+            'event_id' => ['sometimes', 'required', 'integer', new AccessibleRecord(Event::class, 'Event')],
             'tier_name' => ['sometimes', 'required', 'string', 'max:100'],
             'price' => ['sometimes', 'required', 'numeric', 'min:0'],
             'quota' => ['sometimes', 'required', 'integer', 'min:0'],

@@ -3,80 +3,64 @@
 @section('title', 'Daftar Registrasi Event')
 
 @section('content')
-    <h2>Daftar Registrasi Event</h2>
+  <x-page-header
+    title="Registrasi Event"
+    subtitle="Pantau pendaftaran peserta, pembayaran, dan kehadiran."
+    :create="route('event-registrations.create')"
+    create-label="Tambah Registrasi"
+  />
 
-    <p>
-        <a href="{{ route('event-registrations.create') }}">Tambah Registrasi Baru</a>
-    </p>
+  <x-filter-bar :action="route('event-registrations.index')">
+    <x-filter-select name="event_id" label="Event" :options="$events->pluck('title', 'id')" />
+    <x-filter-select name="payment_status" label="Status Pembayaran" :options="['Pending' => 'Pending', 'Paid' => 'Paid', 'Cancelled' => 'Cancelled']" />
+    <x-filter-select name="attendance_status" label="Status Kehadiran" :options="['Belum Hadir' => 'Belum Hadir', 'Hadir' => 'Hadir']" />
+  </x-filter-bar>
 
-    <form method="GET" action="{{ route('event-registrations.index') }}">
-        <label for="filter_payment">Status Pembayaran:</label>
-        <select id="filter_payment" name="payment_status">
-            <option value="">Semua</option>
-            <option value="Pending" {{ request('payment_status') == 'Pending' ? 'selected' : '' }}>Pending</option>
-            <option value="Paid" {{ request('payment_status') == 'Paid' ? 'selected' : '' }}>Paid</option>
-            <option value="Cancelled" {{ request('payment_status') == 'Cancelled' ? 'selected' : '' }}>Cancelled</option>
-        </select>
+  <x-table-card :items="$eventRegistrations">
+    <x-slot:head>
+      <th>Peserta</th>
+      <th>Event</th>
+      <th>Tiket</th>
+      <th>Pembayaran</th>
+      <th>Kehadiran</th>
+      <th style="text-align: center;">Aksi</th>
+    </x-slot:head>
 
-        <label for="filter_attendance">Status Kehadiran:</label>
-        <select id="filter_attendance" name="attendance_status">
-            <option value="">Semua</option>
-            <option value="Belum Hadir" {{ request('attendance_status') == 'Belum Hadir' ? 'selected' : '' }}>Belum Hadir</option>
-            <option value="Hadir" {{ request('attendance_status') == 'Hadir' ? 'selected' : '' }}>Hadir</option>
-        </select>
-
-        <button type="submit">Filter</button>
-        @if(request()->hasAny(['payment_status', 'attendance_status', 'event_id']))
-            <a href="{{ route('event-registrations.index') }}">Reset</a>
-        @endif
-    </form>
-    <br>
-
-    <table border="1" cellpadding="8" cellspacing="0">
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Kode Registrasi</th>
-                <th>Peserta</th>
-                <th>Event</th>
-                <th>Kategori Tiket</th>
-                <th>Status Pembayaran</th>
-                <th>Status Kehadiran</th>
-                <th>Aksi</th>
-            </tr>
-        </thead>
-        <tbody>
-            @php $items = $eventRegistrations ?? $registrations; @endphp
-            @forelse ($items as $registration)
-                <tr>
-                    <td>{{ $registration->id }}</td>
-                    <td>{{ $registration->registration_code }}</td>
-                    <td>{{ $registration->attendee->full_name ?? ('Peserta #' . $registration->attendee_id) }}</td>
-                    <td>{{ $registration->event->title ?? ('Event #' . $registration->event_id) }}</td>
-                    <td>{{ $registration->ticketTier->tier_name ?? ('Tier #' . $registration->ticket_tier_id) }}</td>
-                    <td>{{ $registration->payment_status }}</td>
-                    <td>{{ $registration->attendance_status }}</td>
-                    <td>
-                        <a href="{{ route('event-registrations.edit', $registration->id) }}">Edit</a>
-
-                        <form action="{{ route('event-registrations.destroy', $registration->id) }}" method="POST" style="display:inline;">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit" onclick="return confirm('Apakah Anda yakin ingin menghapus registrasi ini?')">Hapus</button>
-                        </form>
-                    </td>
-                </tr>
-            @empty
-                <tr>
-                    <td colspan="8">Belum ada data registrasi event.</td>
-                </tr>
-            @endforelse
-        </tbody>
-    </table>
-
-    @if(isset($items) && method_exists($items, 'links'))
-        <div>
-            {{ $items->appends(request()->query())->links() }}
-        </div>
-    @endif
+    @forelse ($eventRegistrations as $registration)
+      <tr>
+        <td>
+          <div class="cell-title">{{ $registration->attendee->full_name ?? 'Peserta #' . $registration->attendee_id }}</div>
+          <div class="cell-sub">{{ $registration->registration_code }}</div>
+        </td>
+        <td>{{ $registration->event->title ?? 'Event #' . $registration->event_id }}</td>
+        <td>{{ $registration->ticketTier->tier_name ?? 'Tier #' . $registration->ticket_tier_id }}</td>
+        <td>
+          <span @class([
+            'badge',
+            'badge-success' => $registration->payment_status === 'Paid',
+            'badge-warning' => $registration->payment_status === 'Pending',
+            'badge-danger' => $registration->payment_status === 'Cancelled',
+          ])>{{ $registration->payment_status }}</span>
+        </td>
+        <td>
+          <span @class([
+            'badge',
+            'badge-success' => $registration->attendance_status === 'Hadir',
+            'badge-neutral' => $registration->attendance_status !== 'Hadir',
+          ])>{{ $registration->attendance_status }}</span>
+        </td>
+        <td>
+          <x-row-actions
+            :edit="route('event-registrations.edit', $registration)"
+            :destroy="route('event-registrations.destroy', $registration)"
+            confirm="Hapus registrasi ini?"
+          />
+        </td>
+      </tr>
+    @empty
+      <tr>
+        <td colspan="6" class="table-empty">Belum ada data registrasi event.</td>
+      </tr>
+    @endforelse
+  </x-table-card>
 @endsection

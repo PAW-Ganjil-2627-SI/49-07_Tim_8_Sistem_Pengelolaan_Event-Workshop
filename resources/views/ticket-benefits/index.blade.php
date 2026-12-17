@@ -3,59 +3,46 @@
 @section('title', 'Daftar Ticket Benefits')
 
 @section('content')
-    <h2>Daftar Benefit Tiket</h2>
+  <x-page-header
+    title="Benefit Tiket"
+    subtitle="Kelola fasilitas yang didapat peserta pada tiap kategori tiket."
+    :create="route('ticket-benefits.create')"
+    create-label="Tambah Benefit"
+  />
 
-    <p>
-        <a href="{{ route('ticket-benefits.create') }}">Tambah Benefit Tiket Baru</a>
-    </p>
+  <x-filter-bar :action="route('ticket-benefits.index')">
+    <x-filter-select
+      name="ticket_tier_id"
+      label="Kategori Tiket"
+      :options="$ticketTiers->mapWithKeys(fn ($tier) => [$tier->id => $tier->tier_name . ' - ' . ($tier->event->title ?? '')])"
+    />
+  </x-filter-bar>
 
-    <form method="GET" action="{{ route('ticket-benefits.index') }}">
-        <label for="filter_tier_id">Filter berdasarkan ID Ticket Tier:</label>
-        <input type="number" id="filter_tier_id" name="ticket_tier_id" value="{{ request('ticket_tier_id') }}" placeholder="ID Ticket Tier">
-        <button type="submit">Filter</button>
-        @if(request('ticket_tier_id'))
-            <a href="{{ route('ticket-benefits.index') }}">Reset</a>
-        @endif
-    </form>
-    <br>
+  <x-table-card :items="$ticketBenefits">
+    <x-slot:head>
+      <th>Benefit</th>
+      <th>Kategori Tiket</th>
+      <th>Event</th>
+      <th style="text-align: center;">Aksi</th>
+    </x-slot:head>
 
-    <table border="1" cellpadding="8" cellspacing="0">
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Kategori Tiket (Ticket Tier)</th>
-                <th>Nama Benefit</th>
-                <th>Aksi</th>
-            </tr>
-        </thead>
-        <tbody>
-            @php $items = $ticketBenefits ?? $benefits; @endphp
-            @forelse ($items as $item)
-                <tr>
-                    <td>{{ $item->id }}</td>
-                    <td>{{ $item->ticketTier->tier_name ?? ('Tier #' . $item->ticket_tier_id) }}</td>
-                    <td>{{ $item->benefit }}</td>
-                    <td>
-                        <a href="{{ route('ticket-benefits.edit', $item->id) }}">Edit</a>
-
-                        <form action="{{ route('ticket-benefits.destroy', $item->id) }}" method="POST" style="display:inline;">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit" onclick="return confirm('Apakah Anda yakin ingin menghapus benefit tiket ini?')">Hapus</button>
-                        </form>
-                    </td>
-                </tr>
-            @empty
-                <tr>
-                    <td colspan="4">Belum ada data benefit tiket.</td>
-                </tr>
-            @endforelse
-        </tbody>
-    </table>
-
-    @if(isset($items) && method_exists($items, 'links'))
-        <div>
-            {{ $items->appends(request()->query())->links() }}
-        </div>
-    @endif
+    @forelse ($ticketBenefits as $benefit)
+      <tr>
+        <td class="cell-title">{{ $benefit->benefit }}</td>
+        <td>{{ $benefit->ticketTier->tier_name ?? 'Tier #' . $benefit->ticket_tier_id }}</td>
+        <td>{{ $benefit->ticketTier->event->title ?? '-' }}</td>
+        <td>
+          <x-row-actions
+            :edit="route('ticket-benefits.edit', $benefit)"
+            :destroy="route('ticket-benefits.destroy', $benefit)"
+            confirm="Hapus benefit tiket ini?"
+          />
+        </td>
+      </tr>
+    @empty
+      <tr>
+        <td colspan="4" class="table-empty">Belum ada data benefit tiket.</td>
+      </tr>
+    @endforelse
+  </x-table-card>
 @endsection

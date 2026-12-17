@@ -10,6 +10,7 @@ use App\Models\EventSyllabus;
 use App\Models\Speaker;
 use App\Models\TicketBenefit;
 use App\Models\TicketTier;
+use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
 
@@ -115,9 +116,12 @@ class DummyDataSeeder extends Seeder
 
         // ---------------------------------------------------------------------
         // 3. DATA DUMMY EVENTS (ACARA)
+        //    'owner' adalah email akun dari UserSeeder. Staff hanya melihat event
+        //    miliknya, Admin melihat semuanya.
         // ---------------------------------------------------------------------
         $eventsData = [
             [
+                'owner'            => 'admin@gmail.com',
                 'event_code'       => 'EVT-AI-CLOUD-2026',
                 'title'            => 'TechFest 2026: Generative AI & Cloud Architecture Summit',
                 'category'         => 'Teknologi',
@@ -170,6 +174,7 @@ class DummyDataSeeder extends Seeder
                 ],
             ],
             [
+                'owner'            => 'staff@gmail.com',
                 'event_code'       => 'EVT-LARAVEL-2026',
                 'title'            => 'Mastering Modern Fullstack: Laravel 10 API & Frontend Integration',
                 'category'         => 'Teknologi',
@@ -215,6 +220,7 @@ class DummyDataSeeder extends Seeder
                 ],
             ],
             [
+                'owner'            => 'admin@gmail.com',
                 'event_code'       => 'EVT-BIZ-GROWTH-2026',
                 'title'            => 'Startup Growth Summit: From 0 to $1M ARR Strategy',
                 'category'         => 'Bisnis',
@@ -254,6 +260,7 @@ class DummyDataSeeder extends Seeder
                 ],
             ],
             [
+                'owner'            => 'staff@gmail.com',
                 'event_code'       => 'EVT-CYBER-SEC-2026',
                 'title'            => 'National Cybersecurity Conference: Threat Defense & Incident Response',
                 'category'         => 'Teknologi',
@@ -279,20 +286,108 @@ class DummyDataSeeder extends Seeder
                     ],
                 ],
             ],
+            [
+                'owner'            => 'staff@gmail.com',
+                'event_code'       => 'EVT-UMKM-2026',
+                'title'            => 'Digital Marketing untuk UMKM: Dari Konten ke Penjualan',
+                'category'         => 'Bisnis',
+                'description'      => 'Kelas praktis bagi pelaku UMKM untuk menyusun konten, mengelola marketplace, dan mengukur hasil promosi digital.',
+                'session_duration' => 60,
+                'total_sessions'   => 2,
+                'status'           => 'Published',
+                'syllabuses'       => [
+                    [
+                        'module_number' => 1,
+                        'title'         => 'Menyusun Konten Promosi yang Relevan',
+                        'duration'      => 60,
+                        'description'   => 'Menentukan target pembeli, jadwal konten, dan format yang sesuai.',
+                    ],
+                    [
+                        'module_number' => 2,
+                        'title'         => 'Mengukur Hasil Iklan dan Penjualan',
+                        'duration'      => 60,
+                        'description'   => 'Membaca metrik dasar iklan dan menghitung biaya per pembelian.',
+                    ],
+                ],
+                'tiers'            => [
+                    [
+                        'tier_name'       => 'Tiket Umum',
+                        'price'           => 75000,
+                        'quota'           => 100,
+                        'available_seats' => 88,
+                        'benefits'        => ['Akses Kelas', 'Template Kalender Konten', 'E-Sertifikat'],
+                    ],
+                ],
+            ],
+            [
+                'owner'            => 'admin@gmail.com',
+                'event_code'       => 'EVT-DATA-2025',
+                'title'            => 'Data Analytics Bootcamp 2025',
+                'category'         => 'Teknologi',
+                'description'      => 'Bootcamp dasar analisis data menggunakan SQL dan visualisasi dashboard. Event ini sudah selesai dan diarsipkan.',
+                'session_duration' => 120,
+                'total_sessions'   => 2,
+                'status'           => 'Archived',
+                'syllabuses'       => [
+                    [
+                        'module_number' => 1,
+                        'title'         => 'Dasar SQL untuk Analisis Data',
+                        'duration'      => 120,
+                        'description'   => 'Query agregasi, join antar tabel, dan pembersihan data.',
+                    ],
+                    [
+                        'module_number' => 2,
+                        'title'         => 'Membangun Dashboard yang Mudah Dibaca',
+                        'duration'      => 120,
+                        'description'   => 'Memilih grafik yang tepat dan menyusun laporan ringkas.',
+                    ],
+                ],
+                'tiers'            => [
+                    [
+                        'tier_name'       => 'Regular',
+                        'price'           => 300000,
+                        'quota'           => 40,
+                        'available_seats' => 0,
+                        'benefits'        => ['Akses Seluruh Sesi', 'Dataset Latihan', 'E-Sertifikat'],
+                    ],
+                ],
+            ],
         ];
 
         // ---------------------------------------------------------------------
         // PROSES INSERT EVENT, SYLLABUS, TICKET TIER, BENEFIT, REGISTRATION
         // ---------------------------------------------------------------------
+        $ownerIds = User::whereIn('email', array_column($eventsData, 'owner'))->pluck('id', 'email');
+
+        // Variasi status supaya filter pembayaran dan kehadiran ada isinya
+        $registrationStatuses = [
+            ['Paid', 'Hadir'],
+            ['Pending', 'Belum Hadir'],
+            ['Paid', 'Belum Hadir'],
+            ['Cancelled', 'Belum Hadir'],
+        ];
+        $registrationNumber = 0;
+
         foreach ($eventsData as $index => $eData) {
             $syllabuses = $eData['syllabuses'];
             $tiers = $eData['tiers'];
-            unset($eData['syllabuses'], $eData['tiers']);
+            $ownerEmail = $eData['owner'];
+            unset($eData['syllabuses'], $eData['tiers'], $eData['owner']);
 
             $event = Event::updateOrCreate(
                 ['event_code' => $eData['event_code']],
                 $eData
             );
+
+            // Pemilik hanya diisi jika masih kosong, supaya pilihan Admin
+            // lewat form Edit Event tidak tertimpa saat seeder dijalankan ulang.
+            if ($event->user_id === null) {
+                if (isset($ownerIds[$ownerEmail])) {
+                    $event->update(['user_id' => $ownerIds[$ownerEmail]]);
+                } else {
+                    $this->command?->warn("Akun {$ownerEmail} belum ada, {$event->event_code} dibuat tanpa pemilik. Jalankan UserSeeder dulu.");
+                }
+            }
 
             // Insert Syllabuses
             $createdSyllabuses = [];
@@ -350,23 +445,27 @@ class DummyDataSeeder extends Seeder
                     ]);
                 }
 
-                // Buat 1 atau 2 EventRegistration dummy
-                $attendee = $attendees[$ticketTier->id % count($attendees)];
-                $regCode = 'REG-' . strtoupper(Str::random(8));
+                // Dua registrasi dummy per kategori tiket, pesertanya bergiliran
+                for ($i = 0; $i < 2; $i++) {
+                    $attendee = $attendees[$registrationNumber % count($attendees)];
+                    [$paymentStatus, $attendanceStatus] = $registrationStatuses[$registrationNumber % count($registrationStatuses)];
+                    $registrationNumber++;
+                    $regCode = 'REG-' . strtoupper(Str::random(8));
 
-                EventRegistration::firstOrCreate(
-                    [
-                        'event_id'       => $event->id,
-                        'ticket_tier_id' => $ticketTier->id,
-                        'attendee_id'    => $attendee->id,
-                    ],
-                    [
-                        'registration_code' => $regCode,
-                        'qr_code_hash'      => hash('sha256', $regCode . $event->id),
-                        'payment_status'    => ($ticketTier->id % 2 === 0) ? 'Paid' : 'Pending',
-                        'attendance_status' => 'Belum Hadir',
-                    ]
-                );
+                    EventRegistration::firstOrCreate(
+                        [
+                            'event_id'       => $event->id,
+                            'ticket_tier_id' => $ticketTier->id,
+                            'attendee_id'    => $attendee->id,
+                        ],
+                        [
+                            'registration_code' => $regCode,
+                            'qr_code_hash'      => hash('sha256', $regCode . $event->id),
+                            'payment_status'    => $paymentStatus,
+                            'attendance_status' => $attendanceStatus,
+                        ]
+                    );
+                }
             }
         }
     }

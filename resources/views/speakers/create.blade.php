@@ -3,61 +3,25 @@
 @section('title', 'Tambah Speaker')
 
 @section('content')
-    <h2>Tambah Speaker Baru</h2>
+  <x-page-header
+    title="Tambah Speaker"
+    subtitle="Isi profil pembicara baru."
+    :back="route('speakers.index')"
+  />
 
-    <p><a href="{{ route('speakers.index') }}">&larr; Kembali ke Daftar Speaker</a></p>
+  <form action="{{ route('speakers.store') }}" method="POST" class="form-card form-narrow">
+    @csrf
 
-    <form action="{{ route('speakers.store') }}" method="POST">
-        @csrf
+    <x-form.input name="name" label="Nama Lengkap" maxlength="150" required />
+    <x-form.input name="email" type="email" label="Alamat Email" maxlength="150" required />
 
-        <div>
-            <label for="name">Nama Lengkap:</label><br>
-            <input type="text" id="name" name="name" maxlength="150" value="{{ old('name') }}" required>
-            @error('name')
-                <br><small>{{ $message }}</small>
-            @enderror
-        </div>
-        <br>
+    <div class="form-row">
+      <x-form.input name="expertise" label="Keahlian" maxlength="255" required />
+      <x-form.input name="institution" label="Institusi / Perusahaan" maxlength="150" required />
+    </div>
 
-        <div>
-            <label for="email">Alamat Email:</label><br>
-            <input type="email" id="email" name="email" maxlength="150" value="{{ old('email') }}" required>
-            @error('email')
-                <br><small>{{ $message }}</small>
-            @enderror
-        </div>
-        <br>
+    <x-form.textarea name="bio" label="Biografi Singkat" rows="4" />
 
-        <div>
-            <label for="expertise">Keahlian (Expertise):</label><br>
-            <input type="text" id="expertise" name="expertise" maxlength="255" value="{{ old('expertise') }}" required>
-            @error('expertise')
-                <br><small>{{ $message }}</small>
-            @enderror
-        </div>
-        <br>
-
-        <div>
-            <label for="institution">Institusi / Perusahaan:</label><br>
-            <input type="text" id="institution" name="institution" maxlength="150" value="{{ old('institution') }}" required>
-            @error('institution')
-                <br><small>{{ $message }}</small>
-            @enderror
-        </div>
-        <br>
-
-        <div>
-            <label for="bio">Biografi Singkat (Opsional):</label><br>
-            <textarea id="bio" name="bio" rows="4" cols="50">{{ old('bio') }}</textarea>
-            @error('bio')
-                <br><small>{{ $message }}</small>
-            @enderror
-        </div>
-        <br>
-
-        <div>
-            <button type="submit">Simpan Speaker</button>
-            <a href="{{ route('speakers.index') }}">Batal</a>
-        </div>
-    </form>
+    <x-form.actions :cancel="route('speakers.index')" submit="Simpan Speaker" />
+  </form>
 @endsection

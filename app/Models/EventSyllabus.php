@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Scopes\ThroughEventScope;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -19,6 +20,11 @@ class EventSyllabus extends Model
         'module_number' => 'integer',
         'duration' => 'integer',
     ];
+
+    protected static function booted(): void
+    {
+        static::addGlobalScope(new ThroughEventScope);
+    }
 
     public function event()
     {

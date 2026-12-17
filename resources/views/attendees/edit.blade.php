@@ -3,53 +3,24 @@
 @section('title', 'Edit Attendee / Peserta')
 
 @section('content')
-    <h2>Edit Attendee / Peserta: {{ $attendee->full_name }}</h2>
+  <x-page-header
+    :title="'Edit Peserta: ' . $attendee->full_name"
+    subtitle="Perbarui data diri peserta."
+    :back="route('attendees.index')"
+  />
 
-    <p><a href="{{ route('attendees.index') }}">&larr; Kembali ke Daftar Attendees / Peserta</a></p>
+  <form action="{{ route('attendees.update', $attendee) }}" method="POST" class="form-card form-narrow">
+    @csrf
+    @method('PUT')
 
-    <form action="{{ route('attendees.update', $attendee->id) }}" method="POST">
-        @csrf
-        @method('PUT')
+    <x-form.input name="full_name" label="Nama Lengkap" :value="$attendee->full_name" maxlength="150" required />
+    <x-form.input name="email" type="email" label="Alamat Email" :value="$attendee->email" maxlength="150" required />
 
-        <div>
-            <label for="full_name">Nama Lengkap:</label><br>
-            <input type="text" id="full_name" name="full_name" maxlength="150" value="{{ old('full_name', $attendee->full_name) }}" required>
-            @error('full_name')
-                <br><small>{{ $message }}</small>
-            @enderror
-        </div>
-        <br>
+    <div class="form-row">
+      <x-form.input name="phone" label="Nomor Telepon" :value="$attendee->phone" maxlength="25" />
+      <x-form.input name="institution" label="Institusi / Instansi" :value="$attendee->institution" maxlength="150" />
+    </div>
 
-        <div>
-            <label for="email">Alamat Email:</label><br>
-            <input type="email" id="email" name="email" maxlength="150" value="{{ old('email', $attendee->email) }}" required>
-            @error('email')
-                <br><small>{{ $message }}</small>
-            @enderror
-        </div>
-        <br>
-
-        <div>
-            <label for="phone">Nomor Telepon (Opsional):</label><br>
-            <input type="text" id="phone" name="phone" maxlength="25" value="{{ old('phone', $attendee->phone) }}">
-            @error('phone')
-                <br><small>{{ $message }}</small>
-            @enderror
-        </div>
-        <br>
-
-        <div>
-            <label for="institution">Institusi / Instansi (Opsional):</label><br>
-            <input type="text" id="institution" name="institution" maxlength="150" value="{{ old('institution', $attendee->institution) }}">
-            @error('institution')
-                <br><small>{{ $message }}</small>
-            @enderror
-        </div>
-        <br>
-
-        <div>
-            <button type="submit">Perbarui Peserta</button>
-            <a href="{{ route('attendees.index') }}">Batal</a>
-        </div>
-    </form>
+    <x-form.actions :cancel="route('attendees.index')" submit="Perbarui Peserta" />
+  </form>
 @endsection

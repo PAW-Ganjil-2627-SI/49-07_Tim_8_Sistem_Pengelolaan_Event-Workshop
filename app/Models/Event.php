@@ -2,9 +2,11 @@
 
 namespace App\Models;
 
+use App\Models\Scopes\EventOwnerScope;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Auth;
 
 class Event extends Model
 {
@@ -13,7 +15,7 @@ class Event extends Model
     protected $table = 'events';
 
     protected $fillable = [
-        'event_code', 'title', 'category', 'description',
+        'user_id', 'event_code', 'title', 'category', 'description',
         'session_duration', 'total_sessions', 'status',
     ];
 
@@ -21,6 +23,21 @@ class Event extends Model
         'session_duration' => 'integer',
         'total_sessions' => 'integer',
     ];
+
+    protected static function booted(): void
+    {
+        static::addGlobalScope(new EventOwnerScope);
+
+        // Event baru otomatis menjadi milik user yang sedang login
+        static::creating(function (Event $event) {
+            $event->user_id ??= Auth::id();
+        });
+    }
+
+    public function user()
+    {
+        return $this->belongsTo(User::class, 'user_id');
+    }
 
     public function syllabuses()
     {

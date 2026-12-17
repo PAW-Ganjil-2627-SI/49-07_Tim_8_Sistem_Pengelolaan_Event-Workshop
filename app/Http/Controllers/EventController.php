@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Event;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -10,7 +11,7 @@ class EventController extends Controller
 {
     public function index(Request $request)
     {
-        $events = Event::with(['syllabuses', 'ticketTiers', 'speakers'])->paginate(15);
+        $events = Event::with(['syllabuses', 'ticketTiers', 'speakers', 'user:id,name'])->paginate(15);
 
         if ($request->wantsJson()) {
             return response()->json($events);
@@ -21,7 +22,7 @@ class EventController extends Controller
 
     public function create()
     {
-        return view('events.create');
+        return view('events.create', ['owners' => $this->ownerOptions()]);
     }
 
     public function store(Request $request)
@@ -34,7 +35,7 @@ class EventController extends Controller
             'session_duration' => ['required', 'integer', 'min:1', 'max:65535'],
             'total_sessions' => ['required', 'integer', 'min:1', 'max:255'],
             'status' => ['sometimes', Rule::in(['Draft', 'Published', 'Archived'])],
-        ]);
+        ] + $this->ownerRules());
 
         $event = Event::create($data);
 
@@ -53,12 +54,12 @@ class EventController extends Controller
             return response()->json($loadedEvent);
         }
 
-        return view('events.edit', ['event' => $loadedEvent]);
+        return view('events.edit', ['event' => $loadedEvent, 'owners' => $this->ownerOptions()]);
     }
 
     public function edit(Event $event)
     {
-        return view('events.edit', compact('event'));
+        return view('events.edit', ['event' => $event, 'owners' => $this->ownerOptions()]);
     }
 
     public function update(Request $request, Event $event)
@@ -71,7 +72,7 @@ class EventController extends Controller
             'session_duration' => ['sometimes', 'required', 'integer', 'min:1', 'max:65535'],
             'total_sessions' => ['sometimes', 'required', 'integer', 'min:1', 'max:255'],
             'status' => ['sometimes', 'required', Rule::in(['Draft', 'Published', 'Archived'])],
-        ]);
+        ] + $this->ownerRules());
 
         $event->update($data);
 
@@ -91,5 +92,15 @@ class EventController extends Controller
         }
 
         return redirect()->route('events.index')->with('success', 'Event berhasil dihapus permanen.');
+    }
+
+    /**
+     * Daftar user untuk pilihan pemilik event. Hanya Admin yang boleh memilih pemilik.
+     */
+    private function ownerOptions()
+    {
+        return auth()->user()->isAdmin()
+            ? User::orderBy('name')->get(['id', 'name', 'role'])
+            : collect();
     }
 }

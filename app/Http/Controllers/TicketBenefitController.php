@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\TicketBenefit;
 use App\Models\TicketTier;
+use App\Rules\AccessibleRecord;
 use Illuminate\Http\Request;
 
 class TicketBenefitController extends Controller
@@ -22,7 +23,7 @@ class TicketBenefitController extends Controller
             return response()->json($ticketBenefits);
         }
 
-        return view('ticket-benefits.index', compact('ticketBenefits'));
+        return view('ticket-benefits.index', ['ticketBenefits' => $ticketBenefits, 'ticketTiers' => TicketTier::with('event:id,title')->get()]);
     }
 
     public function create()
@@ -34,7 +35,7 @@ class TicketBenefitController extends Controller
     public function store(Request $request)
     {
         $data = $request->validate([
-            'ticket_tier_id' => ['required', 'integer', 'exists:ticket_tiers,id'],
+            'ticket_tier_id' => ['required', 'integer', new AccessibleRecord(TicketTier::class, 'Kategori tiket')],
             'benefit' => ['required', 'string', 'max:255'],
         ]);
 
@@ -68,7 +69,7 @@ class TicketBenefitController extends Controller
     public function update(Request $request, TicketBenefit $ticketBenefit)
     {
         $data = $request->validate([
-            'ticket_tier_id' => ['sometimes', 'required', 'integer', 'exists:ticket_tiers,id'],
+            'ticket_tier_id' => ['sometimes', 'required', 'integer', new AccessibleRecord(TicketTier::class, 'Kategori tiket')],
             'benefit' => ['sometimes', 'required', 'string', 'max:255'],
         ]);
 

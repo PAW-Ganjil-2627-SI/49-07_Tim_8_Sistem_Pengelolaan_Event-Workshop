@@ -40,6 +40,8 @@ Route::apiResource('ticket-benefits', TicketBenefitController::class);
 ## Catatan
 - Controller mengembalikan JSON dan menggunakan validasi Laravel.
 - `Event` menggunakan trait `SoftDeletes` di model, namun endpoint DELETE pada controller menjalankan `forceDelete()` (hard delete / hapus permanen dari database).
-- Autentikasi, authorization/policy, rate limiting, dan aturan akses per role belum ditambahkan karena belum ada spesifikasi otorisasi dalam model/dump yang diberikan.
-- Pastikan route dilindungi middleware yang sesuai sebelum dipakai di produksi.
+- Setiap event punya pemilik (`events.user_id`). Admin mengakses semua data; Staff hanya event miliknya beserta silabus, tiket, benefit, event speaker, dan registrasinya. Pembatasannya ada di `app/Models/Scopes`.
+- Data `speakers` dan `attendees` dipakai bersama oleh semua user yang login.
+- API memakai token Sanctum: `POST /api/login` lalu kirim header `Authorization: Bearer {token}`. DELETE khusus Admin.
+- Untuk validasi ID event atau tiket, pakai rule `App\Rules\AccessibleRecord`, bukan `exists`, agar kepemilikan ikut dicek.
 - Belum diuji terhadap aplikasi Laravel yang berjalan.

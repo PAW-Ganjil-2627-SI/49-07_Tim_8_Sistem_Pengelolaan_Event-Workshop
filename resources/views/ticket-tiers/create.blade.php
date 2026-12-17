@@ -3,72 +3,24 @@
 @section('title', 'Tambah Ticket Tier / Category')
 
 @section('content')
-    <h2>Tambah Ticket Tier / Kategori Tiket Baru</h2>
+  <x-page-header
+    title="Tambah Kategori Tiket"
+    subtitle="Tentukan harga dan kuota kategori tiket baru."
+    :back="route('ticket-tiers.index')"
+  />
 
-    <p><a href="{{ route('ticket-tiers.index') }}">&larr; Kembali ke Daftar Ticket Tiers / Categories</a></p>
+  <form action="{{ route('ticket-tiers.store') }}" method="POST" class="form-card form-narrow">
+    @csrf
 
-    <form action="{{ route('ticket-tiers.store') }}" method="POST">
-        @csrf
+    <x-form.event-select :events="$events" />
+    <x-form.input name="tier_name" label="Nama Kategori Tiket" maxlength="100" placeholder="Contoh: Early Bird, VIP, Regular" required />
+    <x-form.input name="price" type="number" label="Harga (Rp)" :value="0" min="0" step="any" required />
 
-        <div>
-            <label for="event_id">Event:</label><br>
-            @if(isset($events) && count($events) > 0)
-                <select id="event_id" name="event_id" required>
-                    <option value="">-- Pilih Event --</option>
-                    @foreach($events as $event)
-                        <option value="{{ $event->id }}" {{ old('event_id') == $event->id ? 'selected' : '' }}>
-                            {{ $event->title }} (ID: {{ $event->id }})
-                        </option>
-                    @endforeach
-                </select>
-            @else
-                <input type="number" id="event_id" name="event_id" value="{{ old('event_id') }}" required placeholder="ID Event">
-            @endif
-            @error('event_id')
-                <br><small>{{ $message }}</small>
-            @enderror
-        </div>
-        <br>
+    <div class="form-row">
+      <x-form.input name="quota" type="number" label="Kuota Total" :value="100" min="0" required />
+      <x-form.input name="available_seats" type="number" label="Sisa Kursi Tersedia" :value="100" min="0" help="Tidak boleh melebihi kuota total." required />
+    </div>
 
-        <div>
-            <label for="tier_name">Nama Kategori Tiket (Tier Name):</label><br>
-            <input type="text" id="tier_name" name="tier_name" maxlength="100" value="{{ old('tier_name') }}" placeholder="Contoh: Early Bird, VIP, Regular" required>
-            @error('tier_name')
-                <br><small>{{ $message }}</small>
-            @enderror
-        </div>
-        <br>
-
-        <div>
-            <label for="price">Harga (IDR):</label><br>
-            <input type="number" id="price" name="price" min="0" step="1000" value="{{ old('price', 0) }}" required>
-            @error('price')
-                <br><small>{{ $message }}</small>
-            @enderror
-        </div>
-        <br>
-
-        <div>
-            <label for="quota">Kuota Total:</label><br>
-            <input type="number" id="quota" name="quota" min="0" value="{{ old('quota', 100) }}" required>
-            @error('quota')
-                <br><small>{{ $message }}</small>
-            @enderror
-        </div>
-        <br>
-
-        <div>
-            <label for="available_seats">Sisa Kursi Tersedia:</label><br>
-            <input type="number" id="available_seats" name="available_seats" min="0" value="{{ old('available_seats', 100) }}" required>
-            @error('available_seats')
-                <br><small>{{ $message }}</small>
-            @enderror
-        </div>
-        <br>
-
-        <div>
-            <button type="submit">Simpan Ticket Tier</button>
-            <a href="{{ route('ticket-tiers.index') }}">Batal</a>
-        </div>
-    </form>
+    <x-form.actions :cancel="route('ticket-tiers.index')" submit="Simpan Kategori Tiket" />
+  </form>
 @endsection

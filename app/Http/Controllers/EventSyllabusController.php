@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Event;
 use App\Models\EventSyllabus;
+use App\Rules\AccessibleRecord;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -23,7 +24,7 @@ class EventSyllabusController extends Controller
             return response()->json($syllabuses);
         }
 
-        return view('event-syllabuses.index', compact('syllabuses'));
+        return view('event-syllabuses.index', ['syllabuses' => $syllabuses, 'events' => Event::orderBy('title')->get(['id', 'title'])]);
     }
 
     public function create()
@@ -35,7 +36,7 @@ class EventSyllabusController extends Controller
     public function store(Request $request)
     {
         $data = $request->validate([
-            'event_id' => ['required', 'integer', 'exists:events,id'],
+            'event_id' => ['required', 'integer', new AccessibleRecord(Event::class, 'Event')],
             'module_number' => [
                 'required', 'integer', 'min:1', 'max:255',
                 Rule::unique('event_syllabuses', 'module_number')
@@ -76,7 +77,7 @@ class EventSyllabusController extends Controller
     public function update(Request $request, EventSyllabus $eventSyllabus)
     {
         $data = $request->validate([
-            'event_id' => ['sometimes', 'required', 'integer', 'exists:events,id'],
+            'event_id' => ['sometimes', 'required', 'integer', new AccessibleRecord(Event::class, 'Event')],
             'module_number' => [
                 'sometimes', 'required', 'integer', 'min:1', 'max:255',
                 Rule::unique('event_syllabuses', 'module_number')

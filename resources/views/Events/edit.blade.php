@@ -573,6 +573,23 @@
               <div class="form-error">{{ $message }}</div>
             @enderror
           </div>
+
+          @if (auth()->user()->isAdmin())
+            <!-- Pemilik Event (khusus Admin) -->
+            <div class="form-group" style="margin: 20px 0 0;">
+              <label for="user_id" class="form-label">Pemilik Event</label>
+              <select id="user_id" name="user_id" class="form-control @error('user_id') is-invalid @enderror">
+                <option value="">Tanpa pemilik (hanya terlihat oleh Admin)</option>
+                @foreach ($owners as $owner)
+                  <option value="{{ $owner->id }}" @selected(old('user_id', $event->user_id) == $owner->id)>{{ $owner->name }} ({{ $owner->role }})</option>
+                @endforeach
+              </select>
+              <div class="form-help">Staff hanya dapat mengakses event miliknya sendiri. Admin dapat mengakses semua event.</div>
+              @error('user_id')
+                <div class="form-error">{{ $message }}</div>
+              @enderror
+            </div>
+          @endif
         </div>
 
         <!-- 2. Card Deskripsi Event -->

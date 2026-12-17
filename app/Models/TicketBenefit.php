@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Scopes\ThroughEventScope;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -15,6 +16,11 @@ class TicketBenefit extends Model
         'ticket_tier_id',
         'benefit',
     ];
+
+    protected static function booted(): void
+    {
+        static::addGlobalScope(new ThroughEventScope('ticketTier'));
+    }
 
     public function category()
     {

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Scopes\ThroughEventScope;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -16,6 +17,11 @@ class EventRegistration extends Model
         'registration_code', 'qr_code_hash',
         'payment_status', 'attendance_status',
     ];
+
+    protected static function booted(): void
+    {
+        static::addGlobalScope(new ThroughEventScope);
+    }
 
     public function event()
     {

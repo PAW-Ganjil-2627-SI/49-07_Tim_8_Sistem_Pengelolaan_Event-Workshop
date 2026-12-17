@@ -12,6 +12,7 @@ use App\Models\EventSyllabus;
 use App\Models\Speaker;
 use App\Models\TicketBenefit;
 use App\Models\TicketTier;
+use App\Rules\AccessibleRecord;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -97,7 +98,7 @@ class ApiController extends Controller
             'session_duration' => ['required', 'integer', 'min:1', 'max:65535'],
             'total_sessions'   => ['required', 'integer', 'min:1', 'max:255'],
             'status'           => ['nullable', Rule::in(['Draft', 'Published', 'Archived'])],
-        ], [
+        ] + $this->ownerRules(), [
             'event_code.required'       => 'Kode event wajib diisi.',
             'event_code.unique'         => 'Kode event sudah digunakan.',
             'title.required'            => 'Judul event wajib diisi.',
@@ -151,7 +152,7 @@ class ApiController extends Controller
             'session_duration' => ['sometimes', 'required', 'integer', 'min:1', 'max:65535'],
             'total_sessions'   => ['sometimes', 'required', 'integer', 'min:1', 'max:255'],
             'status'           => ['sometimes', 'required', Rule::in(['Draft', 'Published', 'Archived'])],
-        ]);
+        ] + $this->ownerRules());
 
         if ($validator->fails()) {
             return response()->json([
@@ -355,7 +356,7 @@ class ApiController extends Controller
     public function createTicketTier(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'event_id'        => ['required', 'integer', 'exists:events,id'],
+            'event_id'        => ['required', 'integer', new AccessibleRecord(Event::class, 'Event')],
             'tier_name'       => ['required', 'string', 'max:100'],
             'price'           => ['required', 'numeric', 'min:0'],
             'quota'           => ['required', 'integer', 'min:0'],
@@ -379,7 +380,7 @@ class ApiController extends Controller
         }
 
         $validator = Validator::make($request->all(), [
-            'event_id'        => ['sometimes', 'required', 'integer', 'exists:events,id'],
+            'event_id'        => ['sometimes', 'required', 'integer', new AccessibleRecord(Event::class, 'Event')],
             'tier_name'       => ['sometimes', 'required', 'string', 'max:100'],
             'price'           => ['sometimes', 'required', 'numeric', 'min:0'],
             'quota'           => ['sometimes', 'required', 'integer', 'min:0'],
@@ -439,7 +440,7 @@ class ApiController extends Controller
     public function createSyllabus(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'event_id'      => ['required', 'integer', 'exists:events,id'],
+            'event_id'      => ['required', 'integer', new AccessibleRecord(Event::class, 'Event')],
             'module_number' => ['required', 'integer', 'min:1'],
             'title'         => ['required', 'string', 'max:255'],
             'duration'      => ['required', 'integer', 'min:1'],
@@ -462,7 +463,7 @@ class ApiController extends Controller
         }
 
         $validator = Validator::make($request->all(), [
-            'event_id'      => ['sometimes', 'required', 'integer', 'exists:events,id'],
+            'event_id'      => ['sometimes', 'required', 'integer', new AccessibleRecord(Event::class, 'Event')],
             'module_number' => ['sometimes', 'required', 'integer', 'min:1'],
             'title'         => ['sometimes', 'required', 'string', 'max:255'],
             'duration'      => ['sometimes', 'required', 'integer', 'min:1'],
@@ -513,7 +514,7 @@ class ApiController extends Controller
     public function createRegistration(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'event_id'          => ['required', 'integer', 'exists:events,id'],
+            'event_id'          => ['required', 'integer', new AccessibleRecord(Event::class, 'Event')],
             'ticket_tier_id'    => [
                 'required', 'integer',
                 Rule::exists('ticket_tiers', 'id')->where(fn ($query) => $query->where('event_id', $request->input('event_id'))),
@@ -547,7 +548,7 @@ class ApiController extends Controller
         $effectiveEventId = $request->input('event_id', $reg->event_id);
 
         $validator = Validator::make($request->all(), [
-            'event_id'          => ['sometimes', 'required', 'integer', 'exists:events,id'],
+            'event_id'          => ['sometimes', 'required', 'integer', new AccessibleRecord(Event::class, 'Event')],
             'ticket_tier_id'    => [
                 'sometimes', 'required', 'integer',
                 Rule::exists('ticket_tiers', 'id')->where(fn ($query) => $query->where('event_id', $effectiveEventId)),

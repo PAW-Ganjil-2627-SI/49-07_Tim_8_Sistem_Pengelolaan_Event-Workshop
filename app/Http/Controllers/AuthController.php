@@ -55,14 +55,14 @@ class AuthController extends Controller
             'name'     => ['required', 'string', 'max:255'],
             'email'    => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
-            'role'     => ['nullable', 'string', 'in:Admin,Staff'],
         ]);
 
         $user = User::create([
             'name'     => $validated['name'],
             'email'    => $validated['email'],
             'password' => Hash::make($validated['password']),
-            'role'     => $validated['role'] ?? 'Staff',
+            // Pendaftaran publik selalu Staff, role Admin tidak boleh dipilih sendiri
+            'role'     => 'Staff',
         ]);
 
         Auth::login($user);

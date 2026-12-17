@@ -3,53 +3,44 @@
 @section('title', 'Daftar Event Speakers')
 
 @section('content')
-    <h2>Daftar Pembicara Event (Event Speakers)</h2>
+  <x-page-header
+    title="Pembicara Event"
+    subtitle="Hubungkan pembicara dengan event dan modul silabus yang dibawakan."
+    :create="route('event-speakers.create')"
+    create-label="Tambah Pembicara Event"
+  />
 
-    <p>
-        <a href="{{ route('event-speakers.create') }}">Tambah Hubungan Event Speaker Baru</a>
-    </p>
+  <x-filter-bar :action="route('event-speakers.index')">
+    <x-filter-select name="event_id" label="Event" :options="$events->pluck('title', 'id')" />
+  </x-filter-bar>
 
-    <table border="1" cellpadding="8" cellspacing="0">
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Event</th>
-                <th>Speaker</th>
-                <th>Silabus / Modul Terkait</th>
-                <th>Peran / Topik (Role Topic)</th>
-                <th>Aksi</th>
-            </tr>
-        </thead>
-        <tbody>
-            @php $items = $eventSpeakers ?? $speakersList ?? $event_speakers; @endphp
-            @forelse ($items as $item)
-                <tr>
-                    <td>{{ $item->id }}</td>
-                    <td>{{ $item->event->title ?? ('Event #' . $item->event_id) }}</td>
-                    <td>{{ $item->speaker->name ?? ('Speaker #' . $item->speaker_id) }}</td>
-                    <td>{{ $item->syllabus->title ?? ($item->syllabus_id ? 'Silabus #' . $item->syllabus_id : '-') }}</td>
-                    <td>{{ $item->role_topic ?? '-' }}</td>
-                    <td>
-                        <a href="{{ route('event-speakers.edit', $item->id) }}">Edit</a>
+  <x-table-card :items="$eventSpeakers">
+    <x-slot:head>
+      <th>Pembicara</th>
+      <th>Event</th>
+      <th>Modul Silabus</th>
+      <th>Peran / Topik</th>
+      <th style="text-align: center;">Aksi</th>
+    </x-slot:head>
 
-                        <form action="{{ route('event-speakers.destroy', $item->id) }}" method="POST" style="display:inline;">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit" onclick="return confirm('Apakah Anda yakin ingin menghapus relasi event speaker ini?')">Hapus</button>
-                        </form>
-                    </td>
-                </tr>
-            @empty
-                <tr>
-                    <td colspan="6">Belum ada data relasi event speaker.</td>
-                </tr>
-            @endforelse
-        </tbody>
-    </table>
-
-    @if(isset($items) && method_exists($items, 'links'))
-        <div>
-            {{ $items->links() }}
-        </div>
-    @endif
+    @forelse ($eventSpeakers as $eventSpeaker)
+      <tr>
+        <td class="cell-title">{{ $eventSpeaker->speaker->name ?? 'Speaker #' . $eventSpeaker->speaker_id }}</td>
+        <td>{{ $eventSpeaker->event->title ?? 'Event #' . $eventSpeaker->event_id }}</td>
+        <td>{{ $eventSpeaker->syllabus->title ?? '-' }}</td>
+        <td>{{ $eventSpeaker->role_topic ?? '-' }}</td>
+        <td>
+          <x-row-actions
+            :edit="route('event-speakers.edit', $eventSpeaker)"
+            :destroy="route('event-speakers.destroy', $eventSpeaker)"
+            confirm="Hapus pembicara ini dari event?"
+          />
+        </td>
+      </tr>
+    @empty
+      <tr>
+        <td colspan="5" class="table-empty">Belum ada data pembicara event.</td>
+      </tr>
+    @endforelse
+  </x-table-card>
 @endsection

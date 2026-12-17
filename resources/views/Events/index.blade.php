@@ -764,6 +764,9 @@
                 <div class="event-cell-info">
                   <span class="event-cell-title">{{ $event->title }}</span>
                   <span class="event-cell-desc" title="{{ $event->description }}">{{ $event->description }}</span>
+                  @if (auth()->user()->isAdmin())
+                    <span class="cell-sub">Pemilik: {{ $event->user->name ?? 'Tanpa pemilik' }}</span>
+                  @endif
                 </div>
               </td>
               <td>
@@ -820,21 +823,23 @@
                     </svg>
                   </a>
 
-                  <form action="{{ route('events.destroy', $event->id) }}" method="POST" style="display:inline; margin:0;">
-                    @csrf
-                    @method('DELETE')
-                    <button
-                      type="submit"
-                      class="action-btn delete"
-                      title="Hapus / Arsipkan Event"
-                      onclick="return confirm('Apakah Anda yakin ingin menghapus/mengarsipkan event [{{ $event->event_code }}]?')"
-                    >
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <polyline points="3 6 5 6 21 6"></polyline>
-                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-                      </svg>
-                    </button>
-                  </form>
+                  @if (auth()->user()->isAdmin())
+                    <form action="{{ route('events.destroy', $event->id) }}" method="POST" style="display:inline; margin:0;">
+                      @csrf
+                      @method('DELETE')
+                      <button
+                        type="submit"
+                        class="action-btn delete"
+                        title="Hapus Event"
+                        onclick="return confirm('Apakah Anda yakin ingin menghapus permanen event [{{ $event->event_code }}] beserta seluruh data terkaitnya?')"
+                      >
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <polyline points="3 6 5 6 21 6"></polyline>
+                          <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                        </svg>
+                      </button>
+                    </form>
+                  @endif
                 </div>
               </td>
             </tr>
