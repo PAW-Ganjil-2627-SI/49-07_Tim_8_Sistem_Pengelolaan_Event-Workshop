@@ -1,5 +1,8 @@
 {{-- Variabel warna, tombol, alert, dan kerangka layout. Dipakai layouts/app dan layouts/guest. --}}
 <style>
+  /* Transisi halus saat berpindah antarhalaman (browser lama mengabaikannya) */
+  @view-transition { navigation: auto; }
+
   /* ==========================================================================
      CSS VARIABLES & BASE STYLES
      ========================================================================== */

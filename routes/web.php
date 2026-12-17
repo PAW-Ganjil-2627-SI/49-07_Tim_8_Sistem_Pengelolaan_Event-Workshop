@@ -13,6 +13,10 @@ use App\Http\Controllers\EventSpeakerController;
 use App\Http\Controllers\TicketTierController;
 use App\Http\Controllers\TicketBenefitController;
 
+// Homepage publik, bisa dibuka sebelum maupun sesudah login
+Route::view('/', 'welcome')->name('home');
+
+
 /*
 |--------------------------------------------------------------------------
 | Guest Routes
@@ -50,9 +54,6 @@ Route::middleware('guest')->group(function () {
 */
 
 Route::middleware('auth')->group(function () {
-
-    // Redirect halaman utama
-    Route::get('/', fn () => redirect()->route('events.index'));
 
     // Logout
     Route::post('/logout', [AuthController::class, 'logout'])
