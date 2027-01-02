@@ -67,4 +67,8 @@ class TicketTier extends Model
         $sold = max(0, (int) $this->quota - (int) $this->available_seats);
         return min(100, (int) round(($sold / (int) $this->quota) * 100));
     }
+
+    public function getJumlahTiket (): int {
+        return $this -> hasMany(getJumlahTiket:: class, 'tier_name');
+    }
 }
