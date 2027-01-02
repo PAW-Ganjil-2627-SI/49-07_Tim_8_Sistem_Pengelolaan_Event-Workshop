@@ -574,7 +574,7 @@
             </button>
 
             <a href="{{ route('events.index') }}" class="btn btn-secondary">
-              <span>Batalkan & Kembali</span>
+              <span>Batalkan & Kembali ke menu</span>
             </a>
           </div>
         </div>
