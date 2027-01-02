@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Event;
 use App\Models\Speaker;
+use App\Rules\AccessibleRecord;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -10,18 +12,24 @@ class SpeakerController extends Controller
 {
     public function index(Request $request)
     {
-        $speakers = Speaker::with('events')->paginate(20);
+        $speakers = Speaker::with(['events', 'frequentEvent'])->paginate(20);
 
         if ($request->wantsJson()) {
             return response()->json($speakers);
         }
 
-        return view('speakers.index', compact('speakers'));
+        $events = Event::withCount('frequentSpeakers')
+            ->orderBy('title')
+            ->get(['id', 'event_code', 'title', 'category', 'status']);
+
+        return view('speakers.index', compact('speakers', 'events'));
     }
 
     public function create()
     {
-        return view('speakers.create');
+        $events = Event::orderBy('title')->get(['id', 'title']);
+
+        return view('speakers.create', compact('events'));
     }
 
     public function store(Request $request)
@@ -32,6 +40,7 @@ class SpeakerController extends Controller
             'expertise' => ['required', 'string', 'max:255'],
             'institution' => ['required', 'string', 'max:150'],
             'bio' => ['nullable', 'string'],
+            'event_id' => ['nullable', 'integer', new AccessibleRecord(Event::class, 'Event')],
         ]);
 
         $speaker = Speaker::create($data);
@@ -56,7 +65,9 @@ class SpeakerController extends Controller
 
     public function edit(Speaker $speaker)
     {
-        return view('speakers.edit', compact('speaker'));
+        $events = Event::orderBy('title')->get(['id', 'title']);
+
+        return view('speakers.edit', compact('speaker', 'events'));
     }
 
     public function update(Request $request, Speaker $speaker)
@@ -67,6 +78,7 @@ class SpeakerController extends Controller
             'expertise' => ['sometimes', 'required', 'string', 'max:255'],
             'institution' => ['sometimes', 'required', 'string', 'max:150'],
             'bio' => ['sometimes', 'nullable', 'string'],
+            'event_id' => ['sometimes', 'nullable', 'integer', new AccessibleRecord(Event::class, 'Event')],
         ]);
 
         $speaker->update($data);

@@ -12,8 +12,13 @@ class Speaker extends Model
     protected $table = 'speakers';
 
     protected $fillable = [
-        'name', 'email', 'expertise', 'institution', 'bio',
+        'name', 'email', 'expertise', 'institution', 'bio', 'event_id',
     ];
+
+    public function frequentEvent()
+    {
+        return $this->belongsTo(Event::class, 'event_id');
+    }
 
     public function eventSpeakers()
     {
