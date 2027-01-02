@@ -59,6 +59,11 @@ class Event extends Model
         return $this->hasMany(EventSpeaker::class, 'event_id');
     }
 
+    public function mainSpeaker()
+    {
+        return $this->belongsTo(Speaker::class, 'main_speaker_id');
+    }
+
     public function speakers()
     {
         return $this->belongsToMany(Speaker::class, 'event_speakers', 'event_id', 'speaker_id')

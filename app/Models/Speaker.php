@@ -26,4 +26,9 @@ class Speaker extends Model
             ->withPivot(['syllabus_id', 'role_topic'])
             ->withTimestamps();
     }
+    
+     public function mainEvents()
+    {
+        return $this->hasMany(Event::class, 'main_speaker_id');
+    }
 }

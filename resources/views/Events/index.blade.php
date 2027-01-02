@@ -59,6 +59,12 @@
       </div>
     @endforeach
   </div>
+  
+  <form method="GET" action="{{ route('events.index') }}" class="filter-bar">
+    <x-filter-select name="main_speaker_id" label="Pembicara Utama" :options="$speakers->pluck('name', 'id')" />
+    <button type="submit" class="btn btn-primary">Saring</button>
+    <a href="{{ route('events.index') }}" class="btn btn-secondary">Tampilkan semua</a>
+  </form>
 
   <div class="filter-toolbar">
     <div class="category-tabs">

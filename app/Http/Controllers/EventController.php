@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Event;
 use App\Models\User;
+use App\Models\Speaker;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -11,13 +12,22 @@ class EventController extends Controller
 {
     public function index(Request $request)
     {
-        $events = Event::with(['syllabuses', 'ticketTiers', 'speakers', 'user:id,name'])->paginate(15);
+        $query = Event::with(['syllabuses', 'ticketTiers', 'speakers', 'user:id,name', 'mainSpeaker']);
+
+        if ($request->filled('main_speaker_id')) {
+            $query->where('main_speaker_id', $request->integer('main_speaker_id'));
+        }
+
+        $events = $query->paginate(15)->withQueryString();
 
         if ($request->wantsJson()) {
             return response()->json($events);
         }
 
-        return view('events.index', compact('events'));
+        return view('events.index', [
+            'events' => $events,
+            'speakers' => Speaker::orderBy('name')->get(['id', 'name']),
+        ]);
     }
 
     public function create()
